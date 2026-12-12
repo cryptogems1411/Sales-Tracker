@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Business Dashboard</title>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f5f7f2;--sf:#fff;--ink:#1a2a22;--mute:#5a6c62;--line:#d3ddd0;--hero:#12372a;--gold:#f4b400;--red:#c0261a;--ok:#1f9d55;--inp:#fff;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0d1813;--sf:#15261e;--ink:#eaf3ed;--mute:#93aa9d;--line:#27402f;--hero:#0a2a1f;--red:#ff7a6b;--inp:#0f1d17;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0d1813;--sf:#15261e;--ink:#eaf3ed;--mute:#93aa9d;--line:#27402f;--hero:#0a2a1f;--red:#ff7a6b;--inp:#0f1d17;color-scheme:dark}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.4 "Bricolage Grotesque",system-ui,sans-serif;padding-bottom:84px}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);background:var(--hero);z-index:30}
+header{background:var(--hero);color:#fff;padding:18px 16px 14px;border-bottom:4px solid var(--gold)}
+header h1{margin:0;font-size:22px;font-weight:800;letter-spacing:-.02em}
+header p{margin:2px 0 0;color:#dfeee4;font-size:14px}
+.wrap{max-width:680px;margin:0 auto;padding:14px 16px}
+h2{font-size:18px;margin:18px 0 8px;font-weight:800}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.st{background:var(--sf);border:1px solid var(--line);border-radius:14px;padding:12px}
+.st b{display:block;font-size:24px;font-weight:800;letter-spacing:-.02em}
+.st span{font-size:13px;color:var(--mute);font-weight:600}
+.st.g{background:var(--hero);color:#fff;border-color:var(--hero)}.st.g span{color:#cfe3d6}
+.card{background:var(--sf);border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin-bottom:10px;display:flex;gap:10px;align-items:center;cursor:pointer}
+.card .m{flex:1;min-width:0}.card b{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.card small{color:var(--mute)}
+.pill{font-size:12px;font-weight:800;padding:4px 10px;border-radius:999px;background:var(--line);color:var(--ink);white-space:nowrap}
+.pill.won,.pill.live{background:var(--ok);color:#fff}.pill.building{background:var(--gold);color:#1a1a00}.pill.lost{background:var(--red);color:#fff}
+.late{color:var(--red);font-weight:700}
+.prog{height:6px;background:var(--line);border-radius:9px;margin-top:6px;overflow:hidden}.prog i{display:block;height:100%;background:var(--ok)}
+.chips{display:flex;gap:8px;overflow-x:auto;padding:2px 0 10px;scrollbar-width:none}
+.chips button{flex:none;border:1.5px solid var(--line);background:var(--sf);color:var(--ink);border-radius:999px;padding:8px 14px;font-weight:700}
+.chips button.on{background:var(--hero);color:#fff;border-color:var(--hero)}
+button{font:inherit;cursor:pointer}
+input,select,textarea{width:100%;font:inherit;color:var(--ink);background:var(--inp);border:1.5px solid var(--line);border-radius:12px;padding:11px 12px}
+textarea{min-height:70px}
+input:focus,select:focus,textarea:focus{outline:3px solid var(--gold);border-color:var(--hero)}
+label.l{display:block;font-weight:700;font-size:14px;margin:12px 0 4px}
+.row2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}.row2>div{min-width:0}input[type=date]{min-width:0;-webkit-appearance:none;appearance:none;height:47px}
+.btn{border:0;border-radius:12px;padding:13px;font-weight:800;text-align:center;text-decoration:none;display:block;width:100%}
+.pri{background:var(--hero);color:#fff}.wa{background:var(--ok);color:#fff}.sec{background:var(--sf);color:var(--ink);border:1.5px solid var(--line)}.del{background:none;color:var(--red);border:0;font-weight:700;padding:10px}
+#tb{position:fixed;left:0;right:0;bottom:0;background:var(--sf);border-top:1px solid var(--line);display:flex;padding:8px 8px calc(8px + env(safe-area-inset-bottom,0px));z-index:20}
+#tb button{flex:1;border:0;background:none;color:var(--mute);font-weight:700;padding:8px 4px;border-radius:10px}
+#tb button.on{color:var(--ink);background:var(--bg)}
+#sheet{position:fixed;inset:0;background:var(--bg);z-index:40;overflow-y:auto;padding:calc(env(safe-area-inset-top,0px) + 12px) 16px 40px;display:none}
+#sheet.on{display:block}
+.ck{display:flex;gap:10px;align-items:center;padding:11px 12px;background:var(--sf);border:1px solid var(--line);border-radius:12px;margin-bottom:6px;font-weight:600}
+.ck input{width:22px;height:22px;accent-color:var(--hero)}
+.pay{display:flex;justify-content:space-between;gap:8px;padding:8px 0;border-bottom:1px solid var(--line)}
+.empty{color:var(--mute);text-align:center;padding:24px 8px}
+.msg{background:var(--sf);border:1px solid var(--line);border-radius:14px;padding:16px;margin:16px}
+#toast{position:fixed;left:50%;bottom:calc(84px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--hero);color:#fff;padding:10px 16px;border-radius:12px;font-weight:700;opacity:0;pointer-events:none;transition:opacity .2s;z-index:50}
+#toast.on{opacity:1}
+</style>
+</head>
+<body>
+<header><h1>Business Dashboard</h1><p>Leads, projects and payments in one place</p></header>
+<div class="wrap" id="main"><div class="empty">Loading…</div></div>
+<nav id="tb"><button data-v="home" class="on">Home</button><button data-v="clients">Clients</button><button data-v="new">+ Add</button></nav>
+<div id="sheet"></div><div id="toast" role="status"></div>
+<script>
+const STAGES=["Lead","Contacted","Demo sent","Quoted","Won","Building","Live","Lost"];
+const STEPS=["50% downpayment received","Information form sent","Menu and photos received","Website built","Test and order done","Launched and live","Review requested","Full payment received"];
+const $=s=>document.querySelector(s);
+const esc=s=>String(s==null?"":s).replace(/[&<>"']/g,m=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[m]));
+const rs=n=>"Rs "+(Number(n)||0).toLocaleString("en-US");
+const today=()=>{const d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")};
+const toast=m=>{const t=$("#toast");t.textContent=m;t.classList.add("on");clearTimeout(toast.t);toast.t=setTimeout(()=>t.classList.remove("on"),2000)};
+let col=null,clients=[],view="home",filter="All",openId=null,ready=false;
+const cls=s=>({Won:"won",Live:"live",Building:"building",Lost:"lost"}[s]||"");
+const paid=c=>(c.pay||[]).reduce((a,p)=>a+(+p.amt||0),0);
+const done=c=>STEPS.filter((s,i)=>c.ck&&c.ck[i]).length;
+const wa=p=>{let d=String(p||"").replace(/\D/g,"");if(d.length===8)d="230"+d;return d?"https://wa.me/"+d:""};
+const get=id=>clients.find(c=>c.id===id);
+const save=c=>{const {id,...d}=c;return col.doc(id).set(d).catch(()=>toast("Couldn’t save. Check your connection."))};
+function card(c){const late=c.next&&c.next<today()&&!["Live","Lost"].includes(c.stage);const w=c.stage==="Won"||c.stage==="Building"||c.stage==="Live";
+ return '<div class="card" data-o="'+c.id+'"><div class="m"><b>'+esc(c.name||"Unnamed")+'</b><small>'+esc(c.type||"")+(c.next?' · <span class="'+(late?"late":"")+'">Follow up '+esc(c.next)+'</span>':"")+'</small>'+(w?'<div class="prog"><i style="width:'+Math.round(done(c)/STEPS.length*100)+'%"></i></div>':"")+'</div><div style="text-align:right"><span class="pill '+cls(c.stage)+'">'+esc(c.stage)+'</span>'+(c.price?'<br><small>'+rs(c.price)+'</small>':"")+'</div></div>'}
+function home(){const a=clients,quoted=a.reduce((s,c)=>s+(+c.price||0),0),pd=a.reduce((s,c)=>s+paid(c),0);
+ const act=a.filter(c=>["Won","Building"].includes(c.stage)),fu=a.filter(c=>c.next&&c.next<=today()&&!["Live","Lost"].includes(c.stage)).sort((x,y)=>x.next<y.next?-1:1);
+ const open=a.filter(c=>["Lead","Contacted","Demo sent","Quoted"].includes(c.stage));
+ return '<div class="stats"><div class="st g"><b>'+rs(pd)+'</b><span>Paid so far</span></div><div class="st"><b>'+rs(quoted-pd)+'</b><span>Still to collect</span></div><div class="st"><b>'+open.length+'</b><span>Open leads</span></div><div class="st"><b>'+act.length+'</b><span>Projects in progress</span></div></div>'
+ +'<h2>Follow up today</h2>'+(fu.length?fu.map(card).join(""):'<div class="empty">Nothing due. Nice.</div>')
+ +'<h2>Projects in progress</h2>'+(act.length?act.map(card).join(""):'<div class="empty">No active projects yet.</div>')
+ +'<h2>Backup</h2><p style="color:var(--mute);margin:0 0 10px">Your data is saved on this phone only. Download a backup now and then, and restore it on a new phone or browser.</p><div class="row2"><button class="sec btn" id="bkx">Download backup</button><button class="sec btn" id="bki">Restore backup</button></div><input type="file" id="bkf" accept=".json,application/json" hidden>'}
+function list(){const f=filter==="All"?clients:clients.filter(c=>c.stage===filter);
+ return '<div class="chips">'+["All",...STAGES].map(s=>'<button data-f="'+s+'" class="'+(s===filter?"on":"")+'">'+s+'</button>').join("")+'</div>'+(f.length?f.map(card).join(""):'<div class="empty">No clients here yet. Tap + Add.</div>')}
+function form(c){const n=!c;c=c||{stage:"Lead",type:"Restaurant",pay:[],ck:{}};
+ return '<button class="sec btn" style="margin-bottom:8px" id="back">← Back</button><h2 style="margin-top:6px">'+(n?"New client":esc(c.name))+'</h2>'
+ +'<label class="l">Business name</label><input id="f_name" value="'+esc(c.name)+'">'
+ +'<div class="row2"><div><label class="l">Type</label><input id="f_type" value="'+esc(c.type)+'"></div><div><label class="l">Stage</label><select id="f_stage">'+STAGES.map(s=>'<option'+(s===c.stage?" selected":"")+'>'+s+'</option>').join("")+'</select></div></div>'
+ +'<div class="row2"><div><label class="l">WhatsApp number</label><input id="f_phone" inputmode="tel" value="'+esc(c.phone)+'"></div><div><label class="l">Contact person</label><input id="f_who" value="'+esc(c.who)+'"></div></div>'
+ +'<div class="row2"><div><label class="l">Price quoted (Rs)</label><input id="f_price" inputmode="numeric" value="'+esc(c.price)+'"></div><div><label class="l">Next follow-up</label><input id="f_next" type="date" value="'+esc(c.next)+'"></div></div>'
+ +'<label class="l">Notes</label><textarea id="f_notes">'+esc(c.notes)+'</textarea>'
+ +(n?'':'<div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px">'+(wa(c.phone)?'<a class="btn wa" target="_blank" rel="noopener" href="'+wa(c.phone)+'">WhatsApp</a>':'<span></span>')+'<span></span></div>'
+ +'<h2>Launch checklist <small style="color:var(--mute)">'+done(c)+'/'+STEPS.length+'</small></h2>'+STEPS.map((s,i)=>'<label class="ck"><input type="checkbox" data-ck="'+i+'"'+(c.ck&&c.ck[i]?" checked":"")+'>'+s+'</label>').join("")
+ +'<h2>Payments <small style="color:var(--mute)">'+rs(paid(c))+' of '+rs(c.price)+'</small></h2>'+((c.pay||[]).map((p,i)=>'<div class="pay"><span>'+esc(p.date)+' · '+esc(p.note||"Payment")+'</span><span><b>'+rs(p.amt)+'</b> <button class="del" data-dp="'+i+'">✕</button></span></div>').join("")||'<div class="empty" style="padding:8px">No payments yet.</div>')
+ +'<div class="row2" style="margin-top:10px"><input id="p_amt" inputmode="numeric" placeholder="Amount (Rs)"><input id="p_note" placeholder="Note, e.g. deposit"></div><button class="sec btn" style="margin-top:8px" id="addp">Add payment</button>')
+ +'<button class="pri btn" style="margin-top:18px" id="savec">'+(n?"Add client":"Save changes")+'</button>'+(n?'':'<button class="del btn" id="delc">Delete client</button><div id="cf" style="display:none"><p class="late">Delete this client for good?</p><button class="del btn" id="delc2">Yes, delete</button></div>')}
+function draw(){if(!ready)return;$("#main").innerHTML=view==="home"?home():view==="clients"?list():"";
+ document.querySelectorAll("#tb button").forEach(b=>b.classList.toggle("on",b.dataset.v===view))}
+function openSheet(id){openId=id;const s=$("#sheet");s.innerHTML=form(id==="new"?null:get(id));s.classList.add("on");s.scrollTop=0}
+function closeSheet(){openId=null;$("#sheet").classList.remove("on")}
+function readForm(c){const v=i=>$("#f_"+i).value.trim();return Object.assign({},c,{name:v("name"),type:v("type"),stage:$("#f_stage").value,phone:v("phone"),who:v("who"),price:v("price").replace(/\D/g,""),next:v("next"),notes:v("notes")})}
+document.addEventListener("click",async e=>{const t=e.target.closest("button,.card");if(!t)return;
+ if(t.dataset.v){if(t.dataset.v==="new")openSheet("new");else{view=t.dataset.v;closeSheet();draw()}return}
+ if(t.dataset.f){filter=t.dataset.f;draw();return}
+ if(t.dataset.o){openSheet(t.dataset.o);return}
+ if(t.id==="back"){closeSheet();return}
+ if(t.id==="savec"){const c=openId==="new"?{pay:[],ck:{}}:get(openId);const n=readForm(c);if(!n.name){toast("Please enter a business name");return}
+  if(openId==="new"){const r=await col.add(Object.assign({created:today()},(delete n.id,n)));closeSheet();view="clients";draw();toast("Client added")}else{await save(n);toast("Saved");closeSheet()}return}
+ if(t.id==="addp"){const a=$("#p_amt").value.replace(/\D/g,"");if(!a){toast("Enter an amount");return}const c=readForm(get(openId));c.pay=[...(c.pay||[]),{amt:a,note:$("#p_note").value.trim(),date:today()}];await save(c);openSheet(openId);return}
+ if(t.dataset.dp!==undefined){const c=readForm(get(openId));c.pay=(c.pay||[]).filter((p,i)=>i!==+t.dataset.dp);await save(c);openSheet(openId);return}
+ if(t.id==="delc"){$("#cf").style.display="block";t.style.display="none";return}
+ if(t.id==="delc2"){await col.doc(openId).delete();closeSheet();toast("Deleted");return}});
+document.addEventListener("change",async e=>{const t=e.target;if(t.dataset.ck!==undefined&&openId){const c=readForm(get(openId));c.ck=Object.assign({},c.ck,{[t.dataset.ck]:t.checked});await save(c);openSheet(openId)}});
+const KEY="bwms-dashboard-v1";
+let store=null;try{store=JSON.parse(localStorage.getItem(KEY)||"null")}catch(e){store=null}
+if(!store)store={"stone-burger":{ck:{},created:today(),name:"Stone Burger",next:"",notes:"First client. Online ordering site sending orders to WhatsApp. Send the intake form.",pay:[],phone:"",price:"",stage:"Won",type:"Burger restaurant",who:""}};
+const subs=[];
+const persist=()=>{try{localStorage.setItem(KEY,JSON.stringify(store))}catch(e){toast("Couldn’t save on this device")}};
+const snap=()=>({docs:Object.keys(store).map(id=>({id,data:()=>store[id]}))});
+const emit=()=>subs.forEach(f=>f(snap()));
+col={doc:id=>({set:async d=>{store[id]=d;persist();emit()},delete:async()=>{delete store[id];persist();emit()}}),
+ add:async d=>{const id="c"+Date.now().toString(36)+Math.random().toString(36).slice(2,5);store[id]=d;persist();emit()},
+ onSnapshot:f=>{subs.push(f);f(snap())}};
+col.onSnapshot(s=>{clients=s.docs.map(d=>Object.assign({id:d.id},d.data()));clients.sort((a,b)=>(b.created||"")>(a.created||"")?1:-1);ready=true;draw()});
+persist();
+document.addEventListener("click",e=>{const t=e.target.closest("button");if(!t)return;
+ if(t.id==="bkx"){const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([JSON.stringify(store,null,1)],{type:"application/json"}));a.download="dashboard-backup-"+today()+".json";document.body.appendChild(a);a.click();a.remove();toast("Backup downloaded")}
+ if(t.id==="bki")$("#bkf").click()});
+document.addEventListener("change",e=>{if(e.target.id!=="bkf")return;const f=e.target.files[0];if(!f)return;const r=new FileReader();
+ r.onload=()=>{try{const o=JSON.parse(r.result);if(!o||typeof o!=="object"||Array.isArray(o))throw 0;store=o;persist();emit();toast("Backup restored")}catch(x){toast("That file isn’t a valid backup")}};r.readAsText(f)});
+</script>
+</body>
+</html>
